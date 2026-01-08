@@ -1,0 +1,56 @@
+# Project Documentation: Task Guard - Overdue Task Handling
+
+## 1. Executive Summary
+The **Task Guard** system is a web-based task management application designed to handle time-sensitive tasks. Its primary technical objective is to automate the handling of "Overdue" tasks through client-side monitoring logic. The application ensures that tasks are not only tracked but also proactively managed when they miss their deadlines.
+
+---
+
+## 2. Key Modules & Architecture
+
+### A. Core State Engine ([taskStore.ts](file:///c:/intern5/src/store/taskStore.ts))
+The engine behind the application. It manages data persistence using the browser's `localStorage`.
+- **Functionality**: Handles CRUD (Create, Read, Update, Delete) operations and maintains a continuous "Activity Trail."
+- **Key Logic**: Every time a task status changes (e.g., from PENDING to OVERDUE), the engine automatically generates an audit log entry.
+
+### B. Automated Detection Logic ([useOverdueDetector.ts](file:///c:/intern5/src/hooks/useOverdueDetector.ts))
+A custom React hook that acts as the "monitor" for the system.
+- **Boot Scan**: Immediately checks all tasks for overdue status when the application loads.
+- **Heartbeat Monitor**: Runs every 10 seconds to detect task expiration in real-time without requiring a page refresh.
+
+### C. Dashboard Components ([TaskList](file:///c:/intern5/src/components/TaskList.tsx#7-76), [ExecutionSummary](file:///c:/intern5/src/components/ExecutionSummary.tsx#6-42))
+The visual interface for the user.
+- **TaskList**: Displays tasks with dynamic status badges. Overdue tasks are highlighted with a "pulse" animation.
+- **Summary Panel**: Provides a high-level statistical overview (Total vs. Pending vs. Overdue).
+
+---
+
+## 3. Key Technical Features
+
+### 1. Automated Status Management
+The system eliminates manual updates for deadlines. If a task's due date is earlier than the current system time, the status is force-updated to **OVERDUE**.
+
+### 2. Audit Trail (Activity Log)
+Every action, whether performed by the user (creating a task) or the system (marking a task overdue), is recorded with:
+- Task Title
+- Action performed
+- Timestamp
+- Detailed reason (e.g., "System: Due date passed")
+
+### 3. Real-time Notifications & Notifications Simulation
+When a task becomes overdue while the user is active:
+- A **Toast Notification** appears in the bottom right.
+- The system simulates an **Email Alert**, ensuring the user is aware that the deadline was missed.
+
+---
+
+## 4. Technical Stack
+- **Framework**: Next.js 15+ (App Router)
+- **Language**: TypeScript
+- **Styling**: Vanilla CSS (Modern Design System with CSS Variables)
+- **Storage**: Browser LocalStorage
+- **Detection**: Client-side `setInterval` and `useEffect` hooks
+
+---
+
+## 5. Summary for MS Word Review
+This project demonstrates a robust "Edge-Case" handling system where the client-side logic performs tasks traditionally reserved for backend cron jobs. It prioritizes user experience through rich aesthetics, micro-animations, and immediate feedback loops.
